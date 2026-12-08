@@ -1,0 +1,60 @@
+# Lab definition read by the platform's lab orchestrator.
+apiVersion: labs.platform/v1
+kind: Lab
+metadata:
+  id: lab-02-containers-k8s
+  title: "Lab 2 - Containerize an app and deploy it on Kubernetes"
+  track: gpu-sysadmin-mlops
+  level: 0
+  module: 2
+  estimatedMinutes: 180
+  version: 1.0.0
+  free: true
+
+environment:
+  # Docker + a real single-node k3s cluster need a VM (phase 2: KubeVirt VM).
+  type: dedicated-vm
+  provider: gcp
+  machineType: e2-standard-2      # 2 vCPU, 8 GB RAM, no GPU
+  spot: true
+  image: platform-ubuntu-2404-k3s # your prebuilt image: Docker, k3s, kubectl, curl,
+                                  # and /opt/lab2-images/*.tar (see setup.sh)
+  diskGb: 30
+  user: learner
+  access: [terminal]
+  network:
+    egress: deny                  # all images are preloaded; wrong names fail to pull
+
+lifecycle:
+  timeLimitMinutes: 180
+  idleTimeoutMinutes: 20
+  extendOnceMinutes: 30
+  deleteOnEnd: true
+
+setup:
+  copy:
+    - from: ./app
+      to: /opt/lab2-bundle/app
+    - from: ./grader
+      to: /opt/lab2-bundle/grader
+  run: ./setup.sh
+  timeoutSeconds: 300
+
+grading:
+  command: ["python3", "/opt/lab2-grader/check.py", "--answers", "/home/learner/lab2/answers.txt", "--json"]
+  runAs: root
+  timeoutSeconds: 120
+  passWhen: success == true
+  allowSelfCheck: true
+
+steps:
+  - id: part-a
+    title: "Part A - Containerize the app"
+  - id: part-b
+    title: "Part B - Deploy Redis and the app on Kubernetes"
+  - id: part-c
+    title: "Part C - Roll out version 1.1"
+  - id: part-d
+    title: "Part D - Fix a broken deployment"
+  - id: submit
+    title: "Run lab2-check, then press Submit"

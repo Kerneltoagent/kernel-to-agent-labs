@@ -1,0 +1,8 @@
+# Lab 12 Part C: multiwindow, multi-burn-rate alerts for chat-api (SLO 99.9% over 30 days).
+# Use self-contained expressions (no recording rules): the grader evaluates each alert's expr
+# against the historical data. Check with: promtool check rules ~/lab12/slo-rules.yml
+groups:
+  - name: chat-api-slo
+    rules:
+      # TODO: ChatAPIErrorBudgetFastBurn - 2% of budget in 1h (burn rate 14.4), 1h AND 5m windows, severity: page
+      # TODO: ChatAPIErrorBudgetSlowBurn - 5% of budget in 6h (burn rate 6), 6h AND 30m windows, severity: page

@@ -1,0 +1,59 @@
+# Lab definition read by the platform's lab orchestrator.
+apiVersion: labs.platform/v1
+kind: Lab
+metadata:
+  id: lab-01-linux-hardening
+  title: "Lab 1 - Harden a server and automate a health check"
+  track: gpu-sysadmin-mlops
+  level: 0
+  module: 1
+  estimatedMinutes: 180
+  version: 1.0.0
+  free: true                      # part of the free Foundations tier
+
+environment:
+  # Needs real systemd, sshd and ufw, so it runs as a small VM rather than a
+  # container. Phase 1: a cloud VM. Phase 2: a KubeVirt VM on the lab cluster.
+  type: dedicated-vm
+  provider: gcp
+  machineType: e2-medium          # 2 vCPU, 4 GB RAM, no GPU
+  spot: true
+  image: ubuntu-2404-lts          # stock Ubuntu 24.04 LTS image
+  diskGb: 20
+  user: learner                   # has sudo
+  access: [terminal]
+  network:
+    egress: allowlist
+    allow: [archive.ubuntu.com, security.ubuntu.com]
+
+lifecycle:
+  timeLimitMinutes: 180
+  idleTimeoutMinutes: 20
+  extendOnceMinutes: 30
+  deleteOnEnd: true
+
+setup:
+  copy:
+    - from: ./grader
+      to: /opt/lab1-bundle/grader
+  run: ./setup.sh                 # as root, before the learner connects
+  timeoutSeconds: 300
+
+grading:
+  command: ["python3", "/opt/lab1-grader/check.py", "--answers", "/home/learner/lab1/answers.txt", "--json"]
+  runAs: root
+  timeoutSeconds: 90
+  passWhen: success == true
+  allowSelfCheck: true            # learner runs `lab1-check`
+
+steps:
+  - id: part-a
+    title: "Part A - Create an admin account with an SSH key"
+  - id: part-b
+    title: "Part B - Lock down SSH and the firewall"
+  - id: part-c
+    title: "Part C - Find and fix what's wrong on this server"
+  - id: part-d
+    title: "Part D - Write a health check and schedule it"
+  - id: submit
+    title: "Run lab1-check, then press Submit"

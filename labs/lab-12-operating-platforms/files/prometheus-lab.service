@@ -1,0 +1,19 @@
+# Lab 12: Prometheus holding the gpu-prod cluster's metrics history.
+[Unit]
+Description=Prometheus (lab 12, gpu-prod history)
+After=network-online.target
+
+[Service]
+User=prometheus
+Group=prometheus
+ExecStart=/usr/bin/prometheus \
+    --config.file=/etc/lab12/prometheus.yml \
+    --storage.tsdb.path=/var/lib/prometheus-lab \
+    --storage.tsdb.retention.time=15d \
+    --web.listen-address=127.0.0.1:9090 \
+    --web.enable-lifecycle
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

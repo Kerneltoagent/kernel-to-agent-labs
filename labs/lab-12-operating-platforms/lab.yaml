@@ -1,0 +1,61 @@
+# Lab definition read by the platform's lab orchestrator.
+apiVersion: labs.platform/v1
+kind: Lab
+metadata:
+  id: lab-12-operating-platforms
+  title: "Lab 12 - Run an incident on a multi-tenant GPU platform"
+  track: gpu-sysadmin-mlops
+  level: 3
+  module: 12
+  estimatedMinutes: 210
+  version: 1.0.0
+
+environment:
+  type: dedicated-vm
+  provider: gcp
+  zonePreference: [us-central1-a, us-central1-b, us-east1-b]
+  machineType: e2-standard-4      # no GPU needed: the cluster's history is in Prometheus
+  spot: true
+  image: platform-ubuntu-2404-ops   # prometheus package (prometheus, promtool), python3-yaml
+  diskGb: 30
+  user: learner
+  access: [terminal]
+  network:
+    egress: deny
+
+lifecycle:
+  timeLimitMinutes: 240
+  idleTimeoutMinutes: 20
+  extendOnceMinutes: 30
+  deleteOnEnd: true
+
+setup:
+  copy:
+    - from: ./files
+      to: /opt/lab12-bundle/files
+    - from: ./grader
+      to: /opt/lab12-bundle/grader
+  run: ./setup.sh
+  runOnce: true
+  timeoutSeconds: 300
+
+grading:
+  command: ["python3", "/opt/lab12-grader/check.py", "--answers", "/home/learner/lab12/answers.txt", "--json"]
+  runAs: root
+  timeoutSeconds: 90
+  passWhen: success == true
+  allowSelfCheck: true
+
+steps:
+  - id: part-a
+    title: "Part A - Restore the metrics history"
+  - id: part-b
+    title: "Part B - Investigate INC-2291"
+  - id: part-c
+    title: "Part C - Burn-rate alerts, tested against history"
+  - id: part-d
+    title: "Part D - Chargeback and utilization"
+  - id: part-e
+    title: "Part E - Quota and postmortem"
+  - id: submit
+    title: "Run lab12-check, then press Submit"
